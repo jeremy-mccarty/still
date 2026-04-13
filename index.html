@@ -102,40 +102,6 @@
     min-height: 85vh;
   }
 
-  .icon-wrap {
-    position: relative;
-    width: 148px;
-    height: 148px;
-    margin-bottom: 3rem;
-    animation: icon-float 6s ease-in-out infinite;
-  }
-
-  @keyframes icon-float {
-    0%, 100% { transform: translateY(0); }
-    50%       { transform: translateY(-8px); }
-  }
-
-  .icon-wrap img {
-    width: 148px;
-    height: 148px;
-    border-radius: 32px;
-    display: block;
-  }
-
-  .icon-glow {
-    position: absolute;
-    inset: -20px;
-    border-radius: 50px;
-    background: radial-gradient(circle at 50% 50%, rgba(122,158,126,0.2) 0%, transparent 70%);
-    animation: glow-pulse 6s ease-in-out infinite;
-    z-index: -1;
-  }
-
-  @keyframes glow-pulse {
-    0%, 100% { opacity: 0.5; transform: scale(1); }
-    50%       { opacity: 1;   transform: scale(1.08); }
-  }
-
   .eyebrow {
     font-size: 10px;
     font-weight: 300;
@@ -334,11 +300,6 @@
 </nav>
 
 <section class="hero">
-  <div class="icon-wrap">
-    <div class="icon-glow"></div>
-    <img src="icon.png" alt="Still app icon — a glowing green orb with a luminous ring">
-  </div>
-
   <p class="eyebrow">A mindfulness timer</p>
   <h1>Be <em>still</em><br>for a while.</h1>
   <p class="tagline">Set a timer, hold an intention, and return to the present moment. Nothing more.</p>
