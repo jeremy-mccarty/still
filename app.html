@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mindfulness Practice</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Jost:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --sage: #7a9e7e;
+    --sage-light: #a8c5ab;
+    --sage-dark: #4d6e51;
+    --stone: #c9bfb0;
+    --stone-light: #e8e2da;
+    --stone-dark: #8a7e72;
+    --cream: #f5f0e8;
+    --bark: #6b5c4a;
+    --mist: rgba(255,255,255,0.08);
+    --text-primary: #3a3028;
+    --text-muted: #7a6e62;
+    --text-faint: #a09488;
+  }
+
+  html, body {
+    height: 100%;
+    font-family: 'Jost', sans-serif;
+    background: #1a1f18;
+    color: var(--cream);
+    overflow: hidden;
+  }
+
+  /* Layered background */
+  .bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 20% 80%, #2a3d2a 0%, transparent 60%),
+      radial-gradient(ellipse 60% 80% at 80% 20%, #1e2d1e 0%, transparent 55%),
+      radial-gradient(ellipse 100% 100% at 50% 50%, #1a2218 0%, #0d120c 100%);
+  }
+
+  .bg-mist {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    background:
+      radial-gradient(ellipse 40% 30% at 15% 60%, rgba(122,158,126,0.08) 0%, transparent 70%),
+      radial-gradient(ellipse 30% 40% at 85% 30%, rgba(168,197,171,0.06) 0%, transparent 70%);
+    animation: mist-drift 20s ease-in-out infinite alternate;
+  }
+
+  @keyframes mist-drift {
+    0%   { opacity: 0.6; transform: scale(1) translateX(0); }
+    100% { opacity: 1;   transform: scale(1.04) translateX(12px); }
+  }
+
+  /* Floating orb */
+  .orb {
+    position: absolute;
+    width: 320px;
+    height: 320px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 38% 38%, rgba(122,158,126,0.18), rgba(77,110,81,0.06) 60%, transparent 80%);
+    border: 1px solid rgba(122,158,126,0.12);
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 2;
+    animation: orb-breathe 8s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  @keyframes orb-breathe {
+    0%, 100% { transform: translate(-50%,-50%) scale(1);   opacity: 0.5; }
+    50%       { transform: translate(-50%,-50%) scale(1.06); opacity: 0.9; }
+  }
+
+  .orb.active {
+    animation: orb-breathe-active 4s ease-in-out infinite;
+    background: radial-gradient(circle at 38% 38%, rgba(122,158,126,0.28), rgba(77,110,81,0.1) 60%, transparent 80%);
+    border-color: rgba(122,158,126,0.22);
+  }
+
+  @keyframes orb-breathe-active {
+    0%, 100% { transform: translate(-50%,-50%) scale(1);    opacity: 0.7; }
+    50%       { transform: translate(-50%,-50%) scale(1.10); opacity: 1; }
+  }
+
+  /* Layout */
+  .container {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 2rem 1rem;
+    gap: 0;
+  }
+
+  /* Header */
+  .wordmark {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 11px;
+    font-weight: 300;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--sage-light);
+    opacity: 0.7;
+    margin-bottom: 2.5rem;
+  }
+
+  /* Intention */
+  .intention-section {
+    width: 100%;
+    max-width: 380px;
+    margin-bottom: 2rem;
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+
+  .intention-section.hidden {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-8px);
+  }
+
+  .intention-label {
+    font-size: 10px;
+    font-weight: 300;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--sage-light);
+    opacity: 0.6;
+    text-align: center;
+    margin-bottom: 0.6rem;
+  }
+
+  .intention-input {
+    width: 100%;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(122,158,126,0.2);
+    border-radius: 4px;
+    padding: 0.7rem 1rem;
+    color: var(--cream);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 16px;
+    font-style: italic;
+    font-weight: 300;
+    text-align: center;
+    outline: none;
+    transition: border-color 0.3s;
+    caret-color: var(--sage-light);
+  }
+
+  .intention-input::placeholder {
+    color: rgba(255,255,255,0.2);
+    font-style: italic;
+  }
+
+  .intention-input:focus {
+    border-color: rgba(122,158,126,0.5);
+    background: rgba(255,255,255,0.06);
+  }
+
+  .timer-display {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 58px;
+    font-weight: 300;
+    letter-spacing: 0.04em;
+    color: var(--cream);
+    line-height: 1;
+    transition: opacity 0.5s ease;
+    user-select: none;
+    text-align: center;
+  }
+
+  .timer-display.hidden {
+    opacity: 0;
+  }
+
+  .timer-hint {
+    font-size: 10px;
+    font-weight: 300;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.25);
+    transition: opacity 0.4s;
+    user-select: none;
+    text-align: center;
+  }
+
+  /* Presets */
+  .preset-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 1.8rem;
+    transition: opacity 0.5s ease;
+  }
+
+  .preset-row.faded {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .preset-btn {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(122,158,126,0.22);
+    border-radius: 3px;
+    color: var(--sage-light);
+    font-family: 'Jost', sans-serif;
+    font-size: 12px;
+    font-weight: 300;
+    letter-spacing: 0.1em;
+    padding: 0.4rem 0.85rem;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s, color 0.2s;
+  }
+
+  .preset-btn:hover {
+    background: rgba(122,158,126,0.14);
+    border-color: rgba(122,158,126,0.45);
+    color: var(--cream);
+  }
+
+  .preset-btn.selected {
+    background: rgba(122,158,126,0.2);
+    border-color: rgba(122,158,126,0.6);
+    color: var(--cream);
+  }
+
+  /* Controls */
+  .controls {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+  }
+
+  .btn-main {
+    background: rgba(122,158,126,0.15);
+    border: 1px solid rgba(122,158,126,0.4);
+    border-radius: 3px;
+    color: var(--cream);
+    font-family: 'Jost', sans-serif;
+    font-size: 11px;
+    font-weight: 300;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    padding: 0.65rem 2.2rem;
+    cursor: pointer;
+    transition: background 0.25s, border-color 0.25s, transform 0.15s;
+  }
+
+  .btn-main:hover {
+    background: rgba(122,158,126,0.28);
+    border-color: rgba(122,158,126,0.65);
+    transform: translateY(-1px);
+  }
+
+  .btn-main:active { transform: scale(0.98); }
+
+  .btn-ghost {
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 3px;
+    color: rgba(255,255,255,0.35);
+    font-family: 'Jost', sans-serif;
+    font-size: 11px;
+    font-weight: 300;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 0.65rem 1.2rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-ghost:hover {
+    border-color: rgba(255,255,255,0.2);
+    color: rgba(255,255,255,0.6);
+  }
+
+  /* Intention reminder (shown during timer) */
+  .reminder {
+    position: fixed;
+    bottom: 2.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    text-align: center;
+    z-index: 20;
+    opacity: 0;
+    transition: opacity 1s ease;
+    pointer-events: none;
+  }
+
+  .reminder.visible { opacity: 1; }
+
+  .reminder-label {
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.25);
+    margin-bottom: 0.3rem;
+  }
+
+  .reminder-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    font-style: italic;
+    font-weight: 300;
+    color: rgba(255,255,255,0.45);
+  }
+
+  /* Completion overlay */
+  .completion {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: rgba(13,18,12,0.92);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 1.2s ease;
+    text-align: center;
+    padding: 2rem;
+  }
+
+  .completion.visible {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .completion-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 42px;
+    font-weight: 300;
+    color: var(--cream);
+    margin-bottom: 1rem;
+    letter-spacing: 0.03em;
+  }
+
+  .completion-body {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px;
+    font-weight: 300;
+    font-style: italic;
+    color: rgba(255,255,255,0.5);
+    max-width: 360px;
+    line-height: 1.6;
+    margin-bottom: 0.8rem;
+  }
+
+  .completion-intention {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-style: italic;
+    color: var(--sage-light);
+    margin-bottom: 2.2rem;
+    opacity: 0.85;
+  }
+
+  .completion-divider {
+    width: 40px;
+    height: 1px;
+    background: rgba(122,158,126,0.4);
+    margin: 0 auto 2.2rem;
+  }
+
+  .btn-close {
+    background: transparent;
+    border: 1px solid rgba(122,158,126,0.35);
+    border-radius: 3px;
+    color: var(--sage-light);
+    font-family: 'Jost', sans-serif;
+    font-size: 11px;
+    font-weight: 300;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    padding: 0.65rem 2rem;
+    cursor: pointer;
+    transition: all 0.25s;
+  }
+
+  .btn-close:hover {
+    background: rgba(122,158,126,0.15);
+    border-color: rgba(122,158,126,0.6);
+  }
+
+  /* Progress ring */
+  .progress-ring {
+    pointer-events: none;
+  }
+
+  .ring-track { stroke: rgba(122,158,126,0.08); }
+  .ring-fill  {
+    stroke: rgba(122,158,126,0.45);
+    stroke-linecap: round;
+    transition: stroke-dashoffset 1s linear;
+    transform-origin: center;
+    transform: rotate(-90deg);
+  }
+
+  /* Timer face */
+  .timer-face {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+  }
+
+  .timer-face-wrap {
+    position: relative;
+    width: 320px;
+    height: 320px;
+    margin-bottom: 1.8rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+</style>
+</head>
+<body>
+
+<div class="bg"></div>
+<div class="bg-mist"></div>
+
+<div class="container">
+  <div class="wordmark">Mindfulness</div>
+
+  <!-- Intention input -->
+  <div class="intention-section" id="intentionSection">
+    <div class="intention-label">Set an intention</div>
+    <input type="text" class="intention-input" id="intentionInput" placeholder="e.g. stillness, gratitude, clarity…" maxlength="80" autocomplete="off">
+  </div>
+
+  <!-- Timer face with SVG ring -->
+  <div class="timer-face-wrap" id="timerFaceWrap">
+    <div class="orb" id="orb"></div>
+    <svg class="progress-ring" width="260" height="260" viewBox="0 0 260 260" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:3;">
+      <circle class="ring-track" cx="130" cy="130" r="118" fill="none" stroke-width="1"/>
+      <circle class="ring-fill" id="ringFill" cx="130" cy="130" r="118" fill="none" stroke-width="1.5"
+        stroke-dasharray="741.12" stroke-dashoffset="741.12"/>
+    </svg>
+    <div class="timer-face" style="position:relative;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0.35rem;">
+      <div class="timer-display" id="timerDisplay">15:00</div>
+      <div class="timer-hint" id="timerHint"></div>
+    </div>
+  </div>
+
+  <!-- Presets -->
+  <div class="preset-row" id="presetRow">
+    <button class="preset-btn" data-min="1">1 min</button>
+    <button class="preset-btn selected" data-min="5">5 min</button>
+    <button class="preset-btn" data-min="15">15 min</button>
+    <button class="preset-btn" data-min="30">30 min</button>
+  </div>
+
+  <!-- Controls -->
+  <div class="controls">
+    <button class="btn-main" id="mainBtn">Begin</button>
+    <button class="btn-ghost" id="resetBtn" style="display:none">Reset</button>
+  </div>
+</div>
+
+<!-- Intention reminder shown during session -->
+<div class="reminder" id="reminder">
+  <div class="reminder-label">your intention</div>
+  <div class="reminder-text" id="reminderText"></div>
+</div>
+
+<!-- Completion overlay -->
+<div class="completion" id="completion">
+  <div class="completion-title">Well done.</div>
+  <div class="completion-body" id="completionBody">You held space for yourself.</div>
+  <div class="completion-divider" id="completionDivider" style="display:none"></div>
+  <div class="completion-intention" id="completionIntention"></div>
+  <button class="btn-close" id="closeBtn">Begin again</button>
+</div>
+
+<script>
+  const CIRCUMFERENCE = 2 * Math.PI * 118;
+
+  const orb = document.getElementById('orb');
+  const timerDisplay = document.getElementById('timerDisplay');
+  const timerHint = document.getElementById('timerHint');
+  const presetRow = document.getElementById('presetRow');
+  const mainBtn = document.getElementById('mainBtn');
+  const resetBtn = document.getElementById('resetBtn');
+  const intentionSection = document.getElementById('intentionSection');
+  const intentionInput = document.getElementById('intentionInput');
+  const reminder = document.getElementById('reminder');
+  const reminderText = document.getElementById('reminderText');
+  const ringFill = document.getElementById('ringFill');
+  const completion = document.getElementById('completion');
+  const completionBody = document.getElementById('completionBody');
+  const completionIntention = document.getElementById('completionIntention');
+  const completionDivider = document.getElementById('completionDivider');
+  const closeBtn = document.getElementById('closeBtn');
+
+  let selectedMinutes = 5;
+  let totalSeconds = 5 * 60;
+  let remaining = totalSeconds;
+  let running = false;
+  let paused = false;
+  let interval = null;
+  let reminderInterval = null;
+
+  // Set ring
+  ringFill.style.strokeDasharray = CIRCUMFERENCE;
+  ringFill.style.strokeDashoffset = CIRCUMFERENCE;
+
+  function setRing(fraction) {
+    ringFill.style.strokeDashoffset = CIRCUMFERENCE * (1 - fraction);
+  }
+
+  function formatTime(s) {
+    const m = Math.floor(s / 60);
+    const sec = s % 60;
+    return `${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
+  }
+
+  // Preset selection
+  document.querySelectorAll('.preset-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (running) return;
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      selectedMinutes = parseInt(btn.dataset.min);
+      totalSeconds = selectedMinutes * 60;
+      remaining = totalSeconds;
+      timerDisplay.textContent = formatTime(remaining);
+      timerDisplay.classList.remove('hidden');
+      setRing(0);
+    });
+  });
+
+  function buildTone() {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const gain = ctx.createGain();
+      gain.connect(ctx.destination);
+
+      function singleBowlStrike(time, freq, dur, vol) {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, time);
+        osc.frequency.exponentialRampToValueAtTime(freq * 0.998, time + dur);
+        g.gain.setValueAtTime(0, time);
+        g.gain.linearRampToValueAtTime(vol, time + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.001, time + dur);
+        osc.start(time);
+        osc.stop(time + dur);
+      }
+
+      const now = ctx.currentTime;
+      singleBowlStrike(now,        432, 6, 0.3);
+      singleBowlStrike(now,        648, 5, 0.12);
+      singleBowlStrike(now + 0.01, 864, 4, 0.06);
+      singleBowlStrike(now + 3.5,  396, 7, 0.18);
+    } catch(e) {}
+  }
+
+  function showReminder() {
+    const txt = intentionInput.value.trim();
+    if (!txt) return;
+    reminderText.textContent = txt;
+    reminder.classList.add('visible');
+    setTimeout(() => reminder.classList.remove('visible'), 5000);
+  }
+
+  function startSession() {
+    running = true;
+    paused = false;
+    orb.classList.add('active');
+    intentionSection.classList.add('hidden');
+    presetRow.classList.add('faded');
+    timerDisplay.classList.add('hidden');
+    timerHint.textContent = 'tap to pause';
+    mainBtn.textContent = 'Pause';
+    resetBtn.style.display = 'inline-block';
+
+    // Show intention reminder after 10s, then every 3 min
+    const txt = intentionInput.value.trim();
+    if (txt) {
+      setTimeout(showReminder, 10000);
+      reminderInterval = setInterval(showReminder, 3 * 60 * 1000);
+    }
+
+    interval = setInterval(tick, 1000);
+  }
+
+  function tick() {
+    if (!running || paused) return;
+    remaining--;
+    setRing(1 - remaining / totalSeconds);
+
+    if (remaining <= 0) {
+      clearInterval(interval);
+      clearInterval(reminderInterval);
+      reminder.classList.remove('visible');
+      running = false;
+      buildTone();
+      setTimeout(showCompletion, 1200);
+    }
+  }
+
+  function showCompletion() {
+    const txt = intentionInput.value.trim();
+    if (txt) {
+      completionBody.textContent = 'You held your intention:';
+      completionDivider.style.display = 'block';
+      completionIntention.textContent = `"${txt}"`;
+    } else {
+      completionBody.textContent = 'You held space for yourself.';
+      completionDivider.style.display = 'none';
+      completionIntention.textContent = '';
+    }
+    completion.classList.add('visible');
+    orb.classList.remove('active');
+  }
+
+  function resetSession() {
+    clearInterval(interval);
+    clearInterval(reminderInterval);
+    running = false;
+    paused = false;
+    remaining = totalSeconds;
+    orb.classList.remove('active');
+    intentionSection.classList.remove('hidden');
+    presetRow.classList.remove('faded');
+    timerDisplay.textContent = formatTime(remaining);
+    timerDisplay.classList.remove('hidden');
+    timerHint.textContent = '';
+    mainBtn.textContent = 'Begin';
+    resetBtn.style.display = 'none';
+    reminder.classList.remove('visible');
+    setRing(0);
+  }
+
+  mainBtn.addEventListener('click', () => {
+    if (!running && !paused) {
+      startSession();
+    } else if (running && !paused) {
+      paused = true;
+      mainBtn.textContent = 'Resume';
+      timerDisplay.classList.remove('hidden');
+      timerHint.textContent = 'paused';
+      orb.classList.remove('active');
+    } else if (paused) {
+      paused = false;
+      mainBtn.textContent = 'Pause';
+      timerDisplay.classList.add('hidden');
+      timerHint.textContent = 'tap to pause';
+      orb.classList.add('active');
+    }
+  });
+
+  resetBtn.addEventListener('click', resetSession);
+
+  closeBtn.addEventListener('click', () => {
+    completion.classList.remove('visible');
+    resetSession();
+  });
+
+  // Init display
+  timerDisplay.textContent = formatTime(totalSeconds);
+</script>
+</body>
+</html>

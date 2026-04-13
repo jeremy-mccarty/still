@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Still — Mindfulness Timer</title>
+<meta name="description" content="A quiet space for intentional practice. Set a timer, hold an intention, be present.">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Jost:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --sage: #7a9e7e;
+    --sage-light: #a8c5ab;
+    --cream: #f5f0e8;
+    --cream-dim: rgba(245,240,232,0.55);
+    --cream-faint: rgba(245,240,232,0.25);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Jost', sans-serif;
+    background: #0d120c;
+    color: var(--cream);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background layers */
+  .bg-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background:
+      radial-gradient(ellipse 70% 55% at 15% 85%, #1e2e1e 0%, transparent 55%),
+      radial-gradient(ellipse 50% 70% at 85% 15%, #172117 0%, transparent 50%),
+      radial-gradient(ellipse 100% 100% at 50% 50%, #111a10 0%, #0a0e09 100%);
+    pointer-events: none;
+  }
+
+  .bg-mist {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background:
+      radial-gradient(ellipse 35% 25% at 10% 65%, rgba(122,158,126,0.07) 0%, transparent 70%),
+      radial-gradient(ellipse 25% 35% at 90% 25%, rgba(168,197,171,0.05) 0%, transparent 70%);
+    animation: mist 22s ease-in-out infinite alternate;
+    pointer-events: none;
+  }
+
+  @keyframes mist {
+    0%   { opacity: 0.5; transform: scale(1); }
+    100% { opacity: 1;   transform: scale(1.05) translateX(10px); }
+  }
+
+  /* Nav */
+  nav {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 2rem 3rem;
+    border-bottom: 1px solid rgba(122,158,126,0.08);
+  }
+
+  .nav-mark {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 13px;
+    font-weight: 300;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--sage-light);
+    opacity: 0.75;
+    text-decoration: none;
+  }
+
+  .nav-link {
+    font-size: 11px;
+    font-weight: 300;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.3);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .nav-link:hover { color: rgba(255,255,255,0.65); }
+
+  /* Hero */
+  .hero {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 6rem 2rem 4rem;
+    text-align: center;
+    min-height: 85vh;
+  }
+
+  .icon-wrap {
+    position: relative;
+    width: 148px;
+    height: 148px;
+    margin-bottom: 3rem;
+    animation: icon-float 6s ease-in-out infinite;
+  }
+
+  @keyframes icon-float {
+    0%, 100% { transform: translateY(0); }
+    50%       { transform: translateY(-8px); }
+  }
+
+  .icon-wrap img {
+    width: 148px;
+    height: 148px;
+    border-radius: 32px;
+    display: block;
+  }
+
+  .icon-glow {
+    position: absolute;
+    inset: -20px;
+    border-radius: 50px;
+    background: radial-gradient(circle at 50% 50%, rgba(122,158,126,0.2) 0%, transparent 70%);
+    animation: glow-pulse 6s ease-in-out infinite;
+    z-index: -1;
+  }
+
+  @keyframes glow-pulse {
+    0%, 100% { opacity: 0.5; transform: scale(1); }
+    50%       { opacity: 1;   transform: scale(1.08); }
+  }
+
+  .eyebrow {
+    font-size: 10px;
+    font-weight: 300;
+    letter-spacing: 0.38em;
+    text-transform: uppercase;
+    color: var(--sage-light);
+    opacity: 0.6;
+    margin-bottom: 1.2rem;
+  }
+
+  h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(52px, 8vw, 88px);
+    font-weight: 300;
+    line-height: 1.05;
+    letter-spacing: 0.02em;
+    color: var(--cream);
+    margin-bottom: 1.6rem;
+  }
+
+  h1 em {
+    font-style: italic;
+    color: var(--sage-light);
+    opacity: 0.8;
+  }
+
+  .tagline {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(18px, 2.5vw, 22px);
+    font-weight: 300;
+    font-style: italic;
+    color: var(--cream-dim);
+    max-width: 480px;
+    line-height: 1.65;
+    margin-bottom: 3rem;
+  }
+
+  .cta-row {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .btn-primary {
+    background: rgba(122,158,126,0.18);
+    border: 1px solid rgba(122,158,126,0.45);
+    border-radius: 3px;
+    color: var(--cream);
+    font-family: 'Jost', sans-serif;
+    font-size: 11px;
+    font-weight: 300;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    padding: 0.8rem 2.4rem;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.25s, border-color 0.25s, transform 0.15s;
+    display: inline-block;
+  }
+
+  .btn-primary:hover {
+    background: rgba(122,158,126,0.32);
+    border-color: rgba(122,158,126,0.7);
+    transform: translateY(-1px);
+  }
+
+  .btn-secondary {
+    font-size: 11px;
+    font-weight: 300;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.28);
+    text-decoration: none;
+    transition: color 0.2s;
+    padding: 0.8rem 1rem;
+  }
+
+  .btn-secondary:hover { color: rgba(255,255,255,0.55); }
+
+  /* Divider */
+  .divider {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 0 2rem;
+  }
+
+  .divider-line {
+    flex: 1;
+    height: 1px;
+    background: rgba(122,158,126,0.12);
+  }
+
+  .divider-mark {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    color: rgba(122,158,126,0.3);
+  }
+
+  /* Features */
+  .features {
+    position: relative;
+    z-index: 10;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 5rem 2rem 6rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 2.5rem 3rem;
+  }
+
+  .feature {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .feature-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1px solid rgba(122,158,126,0.3);
+    background: rgba(122,158,126,0.06);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 0.4rem;
+  }
+
+  .feature-icon svg {
+    width: 13px;
+    height: 13px;
+    stroke: var(--sage-light);
+    fill: none;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0.7;
+  }
+
+  .feature-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    font-weight: 400;
+    color: var(--cream);
+    letter-spacing: 0.01em;
+  }
+
+  .feature-desc {
+    font-size: 13px;
+    font-weight: 300;
+    color: rgba(255,255,255,0.32);
+    line-height: 1.65;
+    letter-spacing: 0.01em;
+  }
+
+  /* Footer */
+  footer {
+    position: relative;
+    z-index: 10;
+    text-align: center;
+    padding: 2rem;
+    border-top: 1px solid rgba(122,158,126,0.07);
+  }
+
+  .footer-text {
+    font-size: 11px;
+    font-weight: 300;
+    letter-spacing: 0.2em;
+    color: rgba(255,255,255,0.15);
+  }
+
+  .footer-text a {
+    color: rgba(122,158,126,0.45);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .footer-text a:hover { color: rgba(122,158,126,0.75); }
+</style>
+</head>
+<body>
+
+<div class="bg-layer"></div>
+<div class="bg-mist"></div>
+
+<nav>
+  <a class="nav-mark" href="index.html">Still</a>
+  <a class="nav-link" href="https://github.com" target="_blank">GitHub ↗</a>
+</nav>
+
+<section class="hero">
+  <div class="icon-wrap">
+    <div class="icon-glow"></div>
+    <img src="icon.png" alt="Still app icon — a glowing green orb with a luminous ring">
+  </div>
+
+  <p class="eyebrow">A mindfulness timer</p>
+  <h1>Be <em>still</em><br>for a while.</h1>
+  <p class="tagline">Set a timer, hold an intention, and return to the present moment. Nothing more.</p>
+
+  <div class="cta-row">
+    <a class="btn-primary" href="app.html">Open the timer</a>
+    <a class="btn-secondary" href="https://github.com" target="_blank">View source ↗</a>
+  </div>
+</section>
+
+<div class="divider">
+  <div class="divider-line"></div>
+  <div class="divider-mark">·</div>
+  <div class="divider-line"></div>
+</div>
+
+<section class="features">
+
+  <div class="feature">
+    <div class="feature-icon">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+    </div>
+    <div class="feature-title">Timer presets</div>
+    <div class="feature-desc">1, 5, 15, and 30 minute sessions — tap once and settle in.</div>
+  </div>
+
+  <div class="feature">
+    <div class="feature-icon">
+      <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10"/><path d="M12 6v6l4 2"/></svg>
+    </div>
+    <div class="feature-title">Hidden countdown</div>
+    <div class="feature-desc">Once you begin, the clock disappears. Only the breathing orb remains.</div>
+  </div>
+
+  <div class="feature">
+    <div class="feature-icon">
+      <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+    </div>
+    <div class="feature-title">Set an intention</div>
+    <div class="feature-desc">Name what you're bringing to the practice. You'll be gently reminded mid-session.</div>
+  </div>
+
+  <div class="feature">
+    <div class="feature-icon">
+      <svg viewBox="0 0 24 24"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+    </div>
+    <div class="feature-title">Singing bowl tone</div>
+    <div class="feature-desc">A layered 432 Hz tone rings softly when your session ends.</div>
+  </div>
+
+  <div class="feature">
+    <div class="feature-icon">
+      <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+    </div>
+    <div class="feature-title">No accounts, no data</div>
+    <div class="feature-desc">Runs entirely in your browser. Nothing is tracked or stored.</div>
+  </div>
+
+  <div class="feature">
+    <div class="feature-icon">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>
+    </div>
+    <div class="feature-title">Just a file</div>
+    <div class="feature-desc">Single HTML file. Open it locally, host it anywhere, fork it freely.</div>
+  </div>
+
+</section>
+
+<footer>
+  <p class="footer-text">Made with quiet intention &nbsp;·&nbsp; <a href="app.html">Open Still →</a></p>
+</footer>
+
+</body>
+</html>
