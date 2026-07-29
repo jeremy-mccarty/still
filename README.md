@@ -13,16 +13,16 @@ A quiet, browser-based mindfulness timer. No accounts, no tracking, no installat
 - **Completion screen** — acknowledges your practice and reflects your intention back to you
 - **No dependencies** — single HTML file, runs entirely in the browser
 
-## Usage
+## Use It
 
-Open `app.html` directly in any modern browser, or visit the hosted page.
+### Run Locally
 
-To run locally:
+Clone the repo and open `index.html` (landing page) or `app.html` (straight to the timer) in any browser.
 
 ```bash
-git clone https://github.com/yourusername/still
+git clone https://github.com/jeremy-mccarty/still
 cd still
-open app.html
+open index.html
 ```
 
 No build step, no server required.
@@ -34,6 +34,14 @@ index.html   — landing page
 app.html     — the timer
 icon.png     — app icon
 ```
+
+## Built With
+
+Vanilla HTML, CSS, and JavaScript. No frameworks, no build tools, no dependencies.
+
+## A Note
+
+This app is vibe coded — built with AI assistance rather than hand-written line by line. Use at your own risk.
 
 ## License
 
