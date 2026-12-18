@@ -1,48 +1,45 @@
-# Still — A Mindfulness Timer
+# Still
 
-![Still app screenshot](screenshot.png)
+A quiet, browser-based mindfulness timer. No accounts, no tracking, no install.
 
-A quiet, browser-based mindfulness timer. No accounts, no tracking, no installation. Just open it and sit.
+![Still screenshot](screenshot.png)
 
 ## Features
 
-- **Timer presets** — 1, 5, 15, and 30 minute sessions
-- **Hidden countdown** — the clock disappears once you begin; a breathing orb takes its place
-- **Set an intention** — name what you're bringing to the practice; you'll be reminded mid-session
-- **Singing bowl tone** — a layered 432 Hz tone sounds gently when your session ends
-- **Completion screen** — acknowledges your practice and reflects your intention back to you
-- **No dependencies** — single HTML file, runs entirely in the browser
+- Timer presets: 1, 5, 15 and 30 minutes.
+- Hidden countdown. The clock disappears once you begin and a breathing orb takes its place.
+- Set an intention before you start. You get a reminder mid-session.
+- A layered 432 Hz singing bowl tone sounds when the session ends.
+- A completion screen reflects your intention back to you.
 
-## Use It
+## Use it
 
-### Run Locally
-
-Clone the repo and open `index.html` (landing page) or `app.html` (straight to the timer) in any browser.
+Open `index.html` (landing page) or `app.html` (straight to the timer) in any browser.
 
 ```bash
-git clone https://github.com/jeremy-mccarty/still
+git clone https://github.com/jeremy-mccarty/still.git
 cd still
 open index.html
 ```
 
-No build step, no server required.
+No build step and no server.
 
 ## Files
 
 ```
-index.html   — landing page
-app.html     — the timer
-icon.png     — app icon
+index.html   landing page
+app.html     the timer
+icon.png     app icon
 ```
 
-## Built With
+## Built with
 
-Vanilla HTML, CSS, and JavaScript. No frameworks, no build tools, no dependencies.
+Vanilla HTML, CSS and JavaScript. No frameworks, no build tools, no dependencies.
 
-## A Note
+## A note
 
-This app is vibe coded — built with AI assistance rather than hand-written line by line. Use at your own risk.
+Built with AI assistance rather than written line by line. Use at your own risk.
 
 ## License
 
-MIT
+MIT. See [LICENSE](LICENSE).
